@@ -5,14 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - Anchor
-  - Blue
-  - Red
-  - Yellow
-  - gun
-  - Bullet
-  - Extra Blue
-  - Extra Red
-  - Extra Yellow
+  - Cup
+  - Hand
+  - Tomato
   layers:
   - Default
   - TransparentFX
