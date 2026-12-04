@@ -1,123 +1,111 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactables; // XRI 3.x. On XRI 2.x, delete this line.
 
-/// <summary>
-/// Hinged door (fridge, oven...). While the handle is held, the door follows the angle of the
-/// hand around the hinge, between a closed and an open angle. Raises events when opened/closed.
-/// </summary>
-[RequireComponent(typeof(XRSimpleInteractable))]
 public class M2_DoorHandle : MonoBehaviour
 {
-    [Header("Setup")]
-    [SerializeField] Transform door;                    // pivot placed at the hinge edge; the handle is its child
-    [SerializeField] Vector3 localAxis = Vector3.up;    // hinge axis (vertical for a fridge)
+    [SerializeField] XRGrabInteractable handle;   // drag the Handle here
+    [SerializeField] Transform handleAnchor;      // drag the empty child of the door here
+    [SerializeField] Vector3 hingeLocal = new Vector3(-0.5f, 0, 0); // door edge in local space (-0.5 = left edge of a Unity cube)
     [SerializeField] float minAngle = 0f;
-    [SerializeField] float maxAngle = 100f;
-    [SerializeField] float openThreshold = 30f;         // beyond this the door counts as open
-    [SerializeField] float snapShutAngle = 8f;          // released below this it closes by itself
-    [SerializeField] float minHandDistance = 0.05f;
+    [SerializeField] float maxAngle = 90f;
+    [SerializeField] float closedTolerance = 1f;  // door counts as closed below this angle
 
-    [Header("Feedback")]
-    [SerializeField] AudioClip openClip;
-    [SerializeField] AudioClip closeClip;
-    [SerializeField, Range(0f, 1f)] float clipVolume = 0.7f;
-
-    [Header("Events")]
-    public UnityEvent onOpened;
-    public UnityEvent onClosed;
-
-    public bool IsOpen { get; private set; }
-
-    XRSimpleInteractable interactable;
-    Quaternion baseLocalRot;
-    Vector3 refLocal;
+    Vector3 hingePoint, closedPos;
+    Quaternion closedRot;
+    float currentAngle, angleAtGrab, handAngleAtGrab;
     Transform hand;
-    Coroutine follow;
-    float angle;
+    bool locked;
+
+    public bool IsClosed => currentAngle <= closedTolerance;
+    public bool IsLocked => locked;
 
     void Awake()
     {
-        interactable = GetComponent<XRSimpleInteractable>();
-        if (!door) door = transform;
-        baseLocalRot = door.localRotation;
-        localAxis = localAxis.normalized;
-        Vector3 r = Vector3.Cross(localAxis, Vector3.right);
-        if (r.sqrMagnitude < 0.01f) r = Vector3.Cross(localAxis, Vector3.forward);
-        refLocal = r.normalized;
-        angle = minAngle;
+        hingePoint = transform.TransformPoint(hingeLocal);
+        closedPos = transform.position;
+        closedRot = transform.rotation;
+
+        // Stop the handle from following the hand
+        handle.trackPosition = false;
+        handle.trackRotation = false;
+        handle.throwOnDetach = false;
+
+        Rigidbody rb = handle.GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
     }
 
     void OnEnable()
     {
-        interactable.selectEntered.AddListener(OnGrab);
-        interactable.selectExited.AddListener(OnRelease);
+        handle.selectEntered.AddListener(OnGrab);
+        handle.selectExited.AddListener(OnRelease);
     }
 
     void OnDisable()
     {
-        interactable.selectEntered.RemoveListener(OnGrab);
-        interactable.selectExited.RemoveListener(OnRelease);
-        StopFollow();
+        handle.selectEntered.RemoveListener(OnGrab);
+        handle.selectExited.RemoveListener(OnRelease);
+    }
+
+    // Called by the microwave controller
+    public void Lock()
+    {
+        locked = true;
+        hand = null; // let go of the door
+    }
+
+    public void Unlock()
+    {
+        locked = false;
     }
 
     void OnGrab(SelectEnterEventArgs args)
     {
-        hand = args.interactorObject.GetAttachTransform(interactable);
-        StopFollow();
-        follow = StartCoroutine(FollowHand());
+        if (locked) return;
+
+        hand = args.interactorObject.transform;
+        angleAtGrab = currentAngle;
+        handAngleAtGrab = HandAngle();
     }
 
-    void OnRelease(SelectExitEventArgs args)
+    void OnRelease(SelectExitEventArgs args) => hand = null;
+
+    void Update()
     {
-        StopFollow();
-        if (angle <= snapShutAngle)
-        {
-            angle = minAngle;
-            Apply();
-            if (IsOpen) { IsOpen = false; Play(closeClip); onClosed.Invoke(); }
-        }
+        if (locked || hand == null) return;
+
+        float delta = Mathf.DeltaAngle(handAngleAtGrab, HandAngle());
+        currentAngle = Mathf.Clamp(angleAtGrab + delta, minAngle, maxAngle);
+
+        Quaternion rot = Quaternion.AngleAxis(currentAngle, Vector3.up);
+        transform.position = hingePoint + rot * (closedPos - hingePoint);
+        transform.rotation = rot * closedRot;
     }
 
-    IEnumerator FollowHand()
+    void LateUpdate()
     {
-        float last = float.NaN;
-        while (hand)
+        // Keep the handle on the empty object, after the door has moved
+        if (handleAnchor != null)
         {
-            float a = HandAngle();
-            if (!float.IsNaN(a))
-            {
-                if (!float.IsNaN(last))
-                {
-                    angle = Mathf.Clamp(angle + Mathf.DeltaAngle(last, a), minAngle, maxAngle);
-                    Apply();
-                    if (!IsOpen && angle >= openThreshold) { IsOpen = true; Play(openClip); onOpened.Invoke(); }
-                }
-                last = a;
-            }
-            yield return null;
+            handle.transform.SetPositionAndRotation(handleAnchor.position, handleAnchor.rotation);
         }
     }
 
     float HandAngle()
     {
-        Quaternion zero = (door.parent ? door.parent.rotation : Quaternion.identity) * baseLocalRot;
-        Vector3 d = Quaternion.Inverse(zero) * (hand.position - door.position);
-        d = Vector3.ProjectOnPlane(d, localAxis);
-        return d.magnitude < minHandDistance ? float.NaN : Vector3.SignedAngle(refLocal, d, localAxis);
+        Vector3 dir = hand.position - hingePoint;
+        return Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
     }
 
-    void Apply() => door.localRotation = baseLocalRot * Quaternion.AngleAxis(angle, localAxis);
-    void Play(AudioClip c) { if (c) AudioSource.PlayClipAtPoint(c, door.position, clipVolume); }
-    void StopFollow() { if (follow != null) StopCoroutine(follow); follow = null; }
-
-    public void ResetDoor()
+    // Draws a yellow line at the hinge in the Scene view so you can check where it is
+    void OnDrawGizmosSelected()
     {
-        StopFollow();
-        angle = minAngle;
-        Apply();
-        IsOpen = false;
+        Vector3 p = Application.isPlaying ? hingePoint : transform.TransformPoint(hingeLocal);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(p + Vector3.down, p + Vector3.up);
     }
 }

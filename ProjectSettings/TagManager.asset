@@ -8,6 +8,9 @@ TagManager:
   - Cup
   - Hand
   - Tomato
+  - Cookies
+  - Butter
+  - GoodCake
   layers:
   - Default
   - TransparentFX
