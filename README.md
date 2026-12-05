@@ -27,20 +27,67 @@ To test with VR glasses in Unity:
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|------|-----------|------------------|--------------|----------|----------|
 | 1 | ------|-----------|------------------|--------------|----------|----------|
-- Flow diagram: [image in Docs/ or Mermaid block]
+- Flow diagram:
+
+- 
 - Wrong actions handled:
 - Implementation (sequence controller + scripts):
 - Differences from Job Simulator / known issues:
 
-- ## M2: <Moment name> (<Job>)
-(same fields)
+- ## M2: Make a cake (Gourmet chef)
+- Goal / end state:
+
+- Moment timestamp in reference video: mm:ss–mm:ss
+| # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
+|---|---|---|---|---|---|---|
+| 1 | Open fridge door | | Hinged or sliding parts | Open the fridge door to be able to take out the ingredients | None | The door is opened, opening sound is playing |
+| 2 | Open microwave door | | Hinged or sliding parts | Open the microwave door to be able to put the ingredients | None | The door is opened, opening sound is playing |
+| 3 | Put items in microwave | | Grab & throw | Grab Cookies, Butter and an extra item and put them inside | None | Items rest inside the microwave |
+| 4 | Close the microwave door | | Grab and rotate | Grab the door handle and push the door closed | 1 | Door swings back to closed |
+| 5 | Press the button | | Button press | Touch the microwave button with the hand | 2 | Button moves, door locks, items vanish, cake appears, door material changes, microwave sound. Door open or empty: error sound |
+| 6 | Wait for cooking | | Automatic | None | 3 | Material returns after 3s, prepared sound after 3s more, door unlocks |
+| 7 | Put cake on plate | | Grab and place object | Take the cake out and put it on the plate | 4 | Cake rests on the plate |
+| 8 | Ring the bell | | Button press | Touch the bell with the hand | 5 | Bell moves, ring sound, complete sound. Wrong item: error sound |
+| 9 | Repeat | | Automatic | Put new items in the microwave | 6 | After 2s the cake and plate are cleared, the sequence goes back to step 1 |
+| 10 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
+
+- Flow diagram:
+ ```mermaid
+flowchart TD
+    A[Open door, put items in<br/>Open sound] --> B[Close the door<br/>Close sound]
+    B --> C[Press microwave button<br/>Button moves, door locks]
+    C --> D[Cooking 3s<br/>Material, sound, cake appears]
+    D --> E[Wait 3s<br/>Prepared sound, door unlocks]
+    E --> F[Put cake on plate]
+    F --> G[Ring the bell<br/>Ring and complete sound]
+    G --> H[Task complete]
+    H -.->|Next customer| A
+
+    C -.- W1[Door open or empty<br/>Error sound]
+    C -.- W2[Missing ingredient<br/>Bad Cake]
+    D -.- W3[Open door while cooking<br/>Door stays locked]
+    G -.- W4[Bad Cake, empty plate or extras<br/>Error sound]
+
+    R[Reset button<br/>Back to the start state] -.-> A
+
+    classDef step fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef wrong fill:#FAECE7,stroke:#993C1D,color:#712B13
+    classDef reset fill:#F1EFE8,stroke:#5F5E5A,color:#444441
+    class A,B,C,D,E,F,G,H step
+    class W1,W2,W3,W4 wrong
+    class R reset
+```
+
+- Wrong actions handled:
+- Implementation (sequence controller + scripts):
+- Differences from Job Simulator / known issues:
 
 ## M3: Scanning Items (StoreClerk)
 - Goal / end state: Scan the items, apply discount if needed, do checkout and receive money. End state is recognized when the money is put into the register and the drawer is pushed to be closed. Money spawns when product(s) are scanned and the lever is pulled.
 
 - Moment timestamp in reference video: 1:21:56 - 1:22:48
 
-| Step # | Name of the step | Timestamp | Interaction type | Player input | Requires (step #) | Feedback |
+| # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
 | 1 | Scan items | | Grab & throw; Use a tool on an object | Grab a product and pass it through the scanner. Drop it in a bag | None | Beep sound, scanner turns red, name and price show on the register |
 | 2 | Pick discount (optional step) | | Press / push button; UI / screen in world | Touch a discount button with the hand by pushing it | 1 | Button moves, click sound, discount name shows. Before a scan: error sound |
@@ -122,7 +169,7 @@ Known Issues:
 2. There is no tracking zone of what objects are put in the bag. So when the action is reset, the objects are still in the bag. They don't get destroyed. It is done like this since there is no action for the bag to be picked up by the customer (since there is no customer).
 
 ## Interaction types used
-M1: [...] · M2: [...] · M3: [7] · Total distinct: [n]
+M1: [...] · M2: [4] · M3: [7] · Total distinct: [n]
 
 ## Third-party assets and AI use
 -Unity XR Interaction Toolkit 3.5.1 samples (Starter Assets, Hands Interaction Demo) 
