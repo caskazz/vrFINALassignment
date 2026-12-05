@@ -126,10 +126,15 @@ M1: [...] · M2: [...] · M3: [7] · Total distinct: [n]
 
 ## Third-party assets and AI use
 -Unity XR Interaction Toolkit 3.5.1 samples (Starter Assets, Hands Interaction Demo) 
+
 -Refrigerator model: https://assetstore.unity.com/packages/3d/props/interior/lowpoly-kitchen-starter-pack-407614 
+
 -Sound Effects: https://pixabay.com 
+
 -Cookies Box Texture: https://www.drawingskill.com/art/137329
+
 -Animated Hands.unitypackage: provided during VR Development class (was not able to find the original asset)
+
 -All other object, environment, objects, prefabs, etc were made using Unity's default assets and primitives
 
 AI use: Claude (Anthropic) was used as a coding assistant. It was used in all of the scripts (clean ups, debugging, writing), gave step-by-step Unity setup guidance, made Flow diagrams as a mermaid block, and assisted with README writing format.
