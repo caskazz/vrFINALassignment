@@ -35,7 +35,7 @@ To test with VR glasses in Unity:
 - ## M2: <Moment name> (<Job>)
 (same fields)
 
-## M3: <Scanning Items> (<StoreClerk>)
+## M3: Scanning Items (StoreClerk)
 - Goal / end state: Scan the items, apply discount if needed, do checkout and receive money. End state is recognized when the money is put into the register and the drawer is pushed to be closed. Money spawns when product(s) are scanned and the lever is pulled.
 
 - Moment timestamp in reference video: 1:21:56 - 1:22:48
