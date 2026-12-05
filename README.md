@@ -49,8 +49,8 @@ To test with VR glasses in Unity:
 | 6 | Wait for cooking | | Combine / transform | Wait 3 seconds for the items to disappear and the cake to be made | 3&5 | Material returns after 3s, prepared sound plays after 3 seconds. While waiting, microwave door cannot be opened. If correct ingredients were used - Good Cake spawns. If the wrong ingredients were used or at least one ingredient is missing - Bad Cake spawns. |
 | 7 | Open microwave door | | Hinged or sliding parts | Open the microwave door to be able to get the Cake | 6 | The door is opened, opening sound is playing. |
 | 8 | Put an object on plate | | Grab & throw | Take the cake out and put it on the plate. Other items can also be put on the plate at any time | 6 for the Good Cake but any object can be put at any time | Item rests on the plate |
-| 9 | Ring the bell | | Press / push button | Touch the bell with the hand | 8 | Bell moves down, ring sound plays. If there is no item that is Good Cake, or there is NOT ONLY Good Cake Item - error sound. If the item on a plate is ONLY Good Cake - complete sound, UI shows "Complete". The Good Cake gets served (disappears from the plate) |
-| 10 | Repeat | | Automatic | Put new items in the microwave | 2&7 | If there is an object in a microwave that has just been cooked, you cannot press button to cook again. the previously cooked object needs to be taken out |
+| 9 | Ring the bell | | Press / push button | Touch the bell with the hand | 8 | Bell moves down, ring sound plays. If there is no item that is Good Cake, or there is NOT ONLY Good Cake Item - error sound. If the item on a plate is ONLY Good Cake - complete sound, UI shows "Complete". The Good Cake gets served (disappears from the plate)|
+| 10 | Repeat | | Automatic | Put new items in the microwave | 2&7 | If there is an object in a microwave that has just been cooked (Good Cake or Bad Cake), you cannot press button to cook again. the previously cooked object needs to be taken out (Good Cake and Bad Cake are not counted as ingredients) |
 | 11 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
 
 - Flow diagram:
@@ -73,7 +73,7 @@ flowchart TD
     S8["8. Put object on plate<br/>Any item, any time"] --> S9
     S9["9. Ring the bell<br/>Bell moves, ring sound"] --> D9{"ONLY Good Cake<br/>on the plate?"}
     D9 -->|No| E9["Error sound"]
-    E9 -.->|Fix the plate| S8
+    E9 -.->|Change the plate content| S8
     D9 -->|Yes| CMP["Complete sound<br/>UI shows Complete<br/>Good Cake served"]
     CMP --> S10["10. Repeat<br/>Take out old cake, new items"]
     S10 -.->|Next customer| S3
@@ -91,7 +91,39 @@ flowchart TD
 ```
 
 - Wrong actions handled:
+
+| Action | What happens |
+|---|---|
+| Button pressed with the microwave door open | Button moves, error sound, cooking does not start. |
+| Button pressed with nothing inside the microwave | Button moves, error sound, cooking does not start. |
+| Button pressed again while the microwave is working | Ignored, nothing changes. |
+| Door grabbed while the microwave is working | The door is locked and cannot be opened until cooking is finished. |
+| Ingredient missing (only Cookies and Butter, only one type, or no extra item) | The items disappear and a Bad Cake spawns. |
+| Hands (tag Player) and cakes inside the microwave zone | Are not counted as ingredients. |
+| Anything except the hand touches the microwave button, bell or reset button | Ignored, nothing happens. |
+| Bell rung with a plate that does not have ONLY good Cake | Ring sound, error sound, task not completed. |
+| Reset button touched at any time | Whole scene returns to the start state. The hand is read only once. |
+
+
 - Implementation (sequence controller + scripts):
+
+
+
+- XR Interaction Toolkit setup (M2_Cake)
+
+Unity 6, XR Interaction Toolkit 3.x.
+
+- **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
+- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Activate Value`
+- **Microwave door:** `M2_DoorHandle` on `Door`. `HandleLogic` is the XR Grab Interactable, `HandleGuide` is the anchor it follows, `HandleVisuals` is only the model. Open and close sounds are set on the script.
+- **Fridge door:** same `M2_DoorHandle` script on the fridge door, with angles -90 to 0 and its own sounds.
+- **Microwave:** `Inside` has a trigger Box Collider and `M2_MicrowaveContents` (`CakeSpawn` is the cake spawn point). `Button` has a trigger collider, a kinematic Rigidbody and `M2_MicrowaveButton`. `M2_MicrowaveController` sits on the `Microwave` root.
+- **Plate and bell:** `Plate` has a trigger collider and `M2_Plate`. `Bell` has a trigger collider, a kinematic Rigidbody and `M2_ServeBell`.
+- **Food:** every object in `FoodObjects` has XR Grab Interactable, a Rigidbody, a collider, and sometimes tag (`Cookies`, `Butter` or any other). Throw on detach is ticked.
+- **Cakes:** the cakes have XR Grab Interactable with Throw on detach unticked, a Rigidbody, and a collider Good Cake prefab has the tag `GoodCake`. Bad Cake prefab has no tag.
+- **Reset:** `M2_ResetButton` has a trigger collider, a kinematic Rigidbody and the controller assigned.
+- **Sequence:** `M2_SequenceController` has all references assigned. It connects itself to the events.
+  
 - Differences from Job Simulator / known issues:
 
 ## M3: Scanning Items (StoreClerk)
@@ -165,6 +197,24 @@ flowchart TD
 | `M3_Product` | Nothing, it only holds data | The register reads its name and price |
 
 Every step has visual + audio feedback. The tunable values (angles, distances, times, discount percent) are serialized fields.
+
+XR Interaction Toolkit setup (M3)
+
+Unity 6, XR Interaction Toolkit 3.x.
+
+- **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
+- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Activate Value`.
+- **Products:** every scannable object has XR Grab Interactable, a Rigidbody and a collider. Throw on detach is ticked. `M3_Product` is optional, for a custom name and price. Without it the register gives a random price per tag or name.
+- **Scanner:** `ScanZone` has a trigger Box Collider and `M3_Scanner`. The register, the indicator parts, the scan material and the beep sound are assigned. Objects with tag `Money` or `Player` are not scanned.
+- **Register:** `M3_CashRegister` has three TextMeshPro texts assigned (item, discount, total).
+- **Discount buttons:** each of the 4 buttons has a trigger collider, a kinematic Rigidbody and `M3_DiscountButton`, with its own percent and name. A negative percent is a bad discount.
+- **Lever:** `M3_Lever` on the lever object, with the pivot set by Hinge Local and the Rotation Axis. The handle is an XR Grab Interactable that is not a child of the lever. The `HandleAnchor` is an empty child of the lever. **On Pulled Down** calls the drawer's `Open()`. **On Checkout** calls the money spawner's `Spawn()`.
+- **Cash drawer:** `M3_CashDrawer` on the moving part, which is a child of the register. `MoneyZone` has a trigger Box Collider and `M3_DrawerMoneyZone`, with a `SnapPoint` where the money lies. `PushZone` has a trigger collider, a kinematic Rigidbody and `M3_DrawerPushZone`.
+- **Money:** the prefab has the tag `Money`, XR Grab Interactable, a Rigidbody and a collider.
+- **Money spawner:** `M3_MoneySpawner` on an empty object, with a spawn point outside the drawer.
+- **Reset:** `M3_ResetButton` has a trigger collider, a kinematic Rigidbody and the controller assigned.
+- **Sequence:** `M3_SequenceController` has all references assigned and the products added to its list. It connects itself to the events.
+- **Tags:** `Player`, `Money`.
 
 - Differences from Job Simulator / known issues:
 
