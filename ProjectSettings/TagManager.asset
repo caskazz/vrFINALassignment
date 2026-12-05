@@ -11,6 +11,7 @@ TagManager:
   - Cookies
   - Butter
   - GoodCake
+  - Money
   layers:
   - Default
   - TransparentFX
