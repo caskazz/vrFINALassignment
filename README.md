@@ -38,44 +38,56 @@ To test with VR glasses in Unity:
 - Goal / end state:
 
 - Moment timestamp in reference video: mm:ss–mm:ss
+
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
 | 1 | Open fridge door | | Hinged or sliding parts | Open the fridge door to be able to take out the ingredients | None | The door is opened, opening sound is playing |
 | 2 | Open microwave door | | Hinged or sliding parts | Open the microwave door to be able to put the ingredients | None | The door is opened, opening sound is playing |
-| 3 | Put items in microwave | | Grab & throw | Grab Cookies, Butter and an extra item and put them inside | None | Items rest inside the microwave |
-| 4 | Close the microwave door | | Grab and rotate | Grab the door handle and push the door closed | 1 | Door swings back to closed |
-| 5 | Press the button | | Button press | Touch the microwave button with the hand | 2 | Button moves, door locks, items vanish, cake appears, door material changes, microwave sound. Door open or empty: error sound |
-| 6 | Wait for cooking | | Automatic | None | 3 | Material returns after 3s, prepared sound after 3s more, door unlocks |
-| 7 | Put cake on plate | | Grab and place object | Take the cake out and put it on the plate | 4 | Cake rests on the plate |
-| 8 | Ring the bell | | Button press | Touch the bell with the hand | 5 | Bell moves, ring sound, complete sound. Wrong item: error sound |
-| 9 | Repeat | | Automatic | Put new items in the microwave | 6 | After 2s the cake and plate are cleared, the sequence goes back to step 1 |
-| 10 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
+| 3 | Put items in microwave | | Grab & throw | Grab Cookies, Butter and an extra item and put them inside | 1&2 | Items rest inside the microwave (when the door is closed, preparing sound, when not inside-error sound) |
+| 4 | Close the microwave door | | Hinged or sliding parts | Grab the door handle and push the door closed | None | Door gets closed, closing sound plays |
+| 5 | Press the button | | Press / push button | Push the microwave button with the hand | 3&4 | Button moves, door locks, door material changes, microwave sound. Door open or nothing inside: error sound |
+| 6 | Wait for cooking | | Combine / transform | Wait 3 seconds for the items to disappear and the cake to be made | 3&5 | Material returns after 3s, prepared sound plays after 3 seconds. While waiting, microwave door cannot be opened. If correct ingredients were used - Good Cake spawns. If the wrong ingredients were used or at least one ingredient is missing - Bad Cake spawns. |
+| 7 | Open microwave door | | Hinged or sliding parts | Open the microwave door to be able to get the Cake | 6 | The door is opened, opening sound is playing. |
+| 8 | Put an object on plate | | Grab & throw | Take the cake out and put it on the plate. Other items can also be put on the plate at any time | 6 for the Good Cake but any object can be put at any time | Item rests on the plate |
+| 9 | Ring the bell | | Press / push button | Touch the bell with the hand | 8 | Bell moves down, ring sound plays. If there is no item that is Good Cake, or there is NOT ONLY Good Cake Item - error sound. If the item on a plate is ONLY Good Cake - complete sound, UI shows "Complete". The Good Cake gets served (disappears from the plate) |
+| 10 | Repeat | | Automatic | Put new items in the microwave | 2&7 | If there is an object in a microwave that has just been cooked, you cannot press button to cook again. the previously cooked object needs to be taken out |
+| 11 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
 
 - Flow diagram:
- ```mermaid
+```mermaid
 flowchart TD
-    A[Open door, put items in<br/>Open sound] --> B[Close the door<br/>Close sound]
-    B --> C[Press microwave button<br/>Button moves, door locks]
-    C --> D[Cooking 3s<br/>Material, sound, cake appears]
-    D --> E[Wait 3s<br/>Prepared sound, door unlocks]
-    E --> F[Put cake on plate]
-    F --> G[Ring the bell<br/>Ring and complete sound]
-    G --> H[Task complete]
-    H -.->|Next customer| A
+    S1["1. Open fridge door<br/>Opening sound"] --> S3
+    S2["2. Open microwave door<br/>Opening sound"] --> S3
+    S3["3. Put items in microwave<br/>Items rest inside"] --> S4
+    S4["4. Close microwave door<br/>Closing sound"] --> S5
+    S5["5. Press the button<br/>Button moves, door locks"] --> D5{"Door closed,<br/>items inside,<br/>no old cake?"}
+    D5 -->|No| E5["Error sound"]
+    E5 -.->|Try again| S5
+    D5 -->|Yes| S6["6. Wait for cooking 3s<br/>Material, sound, door locked"]
+    S6 --> D6{"Correct<br/>ingredients?"}
+    D6 -->|Yes| GC["Good Cake spawns<br/>Prepared sound"]
+    D6 -->|No or missing| BC["Bad Cake spawns<br/>Prepared sound"]
+    GC --> S7
+    BC --> S7
+    S7["7. Open microwave door<br/>Opening sound"] --> S8
+    S8["8. Put object on plate<br/>Any item, any time"] --> S9
+    S9["9. Ring the bell<br/>Bell moves, ring sound"] --> D9{"ONLY Good Cake<br/>on the plate?"}
+    D9 -->|No| E9["Error sound"]
+    E9 -.->|Fix the plate| S8
+    D9 -->|Yes| CMP["Complete sound<br/>UI shows Complete<br/>Good Cake served"]
+    CMP --> S10["10. Repeat<br/>Take out old cake, new items"]
+    S10 -.->|Next customer| S3
 
-    C -.- W1[Door open or empty<br/>Error sound]
-    C -.- W2[Missing ingredient<br/>Bad Cake]
-    D -.- W3[Open door while cooking<br/>Door stays locked]
-    G -.- W4[Bad Cake, empty plate or extras<br/>Error sound]
-
-    R[Reset button<br/>Back to the start state] -.-> A
+    R["11. Reset button<br/>Back to the start state"] -.->|Any time| S1
 
     classDef step fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef decision fill:#F1EFE8,stroke:#5F5E5A,color:#444441
     classDef wrong fill:#FAECE7,stroke:#993C1D,color:#712B13
-    classDef reset fill:#F1EFE8,stroke:#5F5E5A,color:#444441
-    class A,B,C,D,E,F,G,H step
-    class W1,W2,W3,W4 wrong
-    class R reset
+    classDef done fill:#EAF3DE,stroke:#3B6D11,color:#27500A
+    class S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,GC step
+    class D5,D6,D9,R decision
+    class E5,E9,BC wrong
+    class CMP done
 ```
 
 - Wrong actions handled:
@@ -169,7 +181,7 @@ Known Issues:
 2. There is no tracking zone of what objects are put in the bag. So when the action is reset, the objects are still in the bag. They don't get destroyed. It is done like this since there is no action for the bag to be picked up by the customer (since there is no customer).
 
 ## Interaction types used
-M1: [...] · M2: [4] · M3: [7] · Total distinct: [n]
+M1: [...] · M2: [4] · M3: [7] · Total distinct: [10]
 
 ## Third-party assets and AI use
 -Unity XR Interaction Toolkit 3.5.1 samples (Starter Assets, Hands Interaction Demo) 
