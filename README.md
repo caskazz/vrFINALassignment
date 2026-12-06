@@ -146,6 +146,17 @@ Unity 6, XR Interaction Toolkit 3.5.1
 - **Sequence:** `M2_SequenceController` has all references assigned. It connects itself to the events.
   
 ### - Differences from Job Simulator / known issues:
+- Differences
+1. The fridge has only one door instead of two.
+2. There is no UI that shows which ingredients have to be put.
+3. There is no waiter that would take away the plate. Instead, the cake disappears after the task has been completed.
+4. You can only serve a good dish. In Job Simulator any dish can be served.
+5. Bell always sits on the table but in Job Simulator it appears when there is something on the plate.
+
+- Known Issues:
+1. If the cake is served before the prepared sound, the bell still plays its sound, but the sequence only completes after cooking has finished.
+2. The Good Cake prefab must have the tag GoodCake, and hands the tag Player. A wrong tag breaks the interaction.
+3. Cooked items are hidden, not destroyed. Reset brings back only the items listed in the controller.
 
 ## M3: Scanning Items (StoreClerk)
 ###- Goal / end state: 
