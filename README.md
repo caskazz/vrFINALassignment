@@ -163,10 +163,11 @@ Make a Good Cake by combining two prescribed ingredients and a random one. Then,
 
 ### - Flow diagram:
 ```mermaid
+
 flowchart TD
     S1["1. Open fridge door<br/>Opening sound"] --> S3
     S2["2. Open microwave door<br/>Opening sound"] --> S3
-    S3["3. Put items in microwave<br/>Items rest inside"] --> S4
+    S3["3. Put items in microwave<br/>Each item entering plays ingredient sound<br/>Items rest inside"] --> S4
     S4["4. Close microwave door<br/>Closing sound"] --> S5
     S5["5. Press the button<br/>Button moves, door locks"] --> D5{"Door closed,<br/>items inside,<br/>no old cake?"}
     D5 -->|No| E5["Error sound"]
@@ -178,7 +179,11 @@ flowchart TD
     GC --> S7
     BC --> S7
     S7["7. Open microwave door<br/>Opening sound"] --> S8
-    S8["8. Put object on plate<br/>Any item, any time"] --> S9
+    S8["8. Put object on plate<br/>Any item, any time"] --> D8{"Which object<br/>entered the plate?"}
+    D8 -->|Good Cake| CS["Correct sound"]
+    D8 -->|Anything else| ES["Error sound"]
+    CS --> S9
+    ES --> S9
     S9["9. Ring the bell<br/>Bell moves, ring sound"] --> D9{"ONLY Good Cake<br/>on the plate?"}
     D9 -->|No| E9["Error sound"]
     E9 -.->|Change the plate content| S8
@@ -192,10 +197,11 @@ flowchart TD
     classDef decision fill:#F1EFE8,stroke:#5F5E5A,color:#444441
     classDef wrong fill:#FAECE7,stroke:#993C1D,color:#712B13
     classDef done fill:#EAF3DE,stroke:#3B6D11,color:#27500A
-    class S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,GC step
-    class D5,D6,D9,R decision
-    class E5,E9,BC wrong
+    class S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,GC,CS step
+    class D5,D6,D8,D9,R decision
+    class E5,E9,BC,ES wrong
     class CMP done
+
 ```
 
 ### - Wrong actions handled:
