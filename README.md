@@ -43,16 +43,105 @@ In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to th
 ## M1: Make and drink coffee (Office worker)
 ### - Goal / end state: 
 Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
-### - Moment timestamp in reference video: mm:ss–mm:ss
+
+### - Moment timestamp in reference video: 02:38–02:58
+
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
-|---|------|-----------|------------------|--------------|----------|----------|
-| 1 | ------|-----------|------------------|--------------|----------|----------|
+|---|---|---|---|---|---|---|
+| 1 | Plug in the coffee machine | | Grab & snap into socket | Grab the plug and bring it to the socket | None | The plug snaps into the socket, plug sound plays |
+| 2 | Put the cup on the platform | | Grab & throw | Grab a cup and put it on the coffee machine platform | None | The cup is held in place, place sound plays. Any other object is also held, but error sound plays |
+| 3 | Press the coffee button | | Press / push button | Push the coffee button with the hand | 1&2 | Button moves, click sound, light turns green, liquid pours, pour sound plays. Plug not connected: error sound. Pressing again while pouring stops the pour |
+| 4 | Wait for pouring | | Combine / transform | Wait 3 seconds for the coffee to be made | 3 | Light turns grey, liquid stops. Cup: coffee appears in the cup, complete sound. Any other object: error sound, no coffee |
+| 5 | Take the cup | | Grab & throw | Grab the cup with the coffee, it is released from the platform | 4 | The cup moves with the hand, the coffee stays in it |
+| 6 | Drink the coffee | | Grab & tilt | Bring the cup to the mouth and tilt it | 5 | Drink sound, after 2 seconds complete sound, UI shows "Complete". Tilted away from the mouth: drink sound, then error sound, the coffee is gone, nothing completes |
+| 7 | Repeat | | Automatic | Put a cup on the platform and press the button again | 6 | After 2 seconds the UI hides and the sequence starts again. The plug stays connected |
+| 8 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state, the platform is empty |
+
 ### - Flow diagram:
+```mermaid
+flowchart TD
+    S1["1. Plug in the machine<br/>Plug sound"] --> S3
+    S2["2. Put cup on platform<br/>Place sound"] --> S3
+    S3["3. Press the coffee button<br/>Button moves, click sound"] --> D3{"Plug<br/>connected?"}
+    D3 -->|No| E3["Error sound"]
+    E3 -.->|Try again| S3
+    D3 -->|Yes| S4["4. Wait for pouring 3s<br/>Green light, liquid, sound"]
+    S4 --> D4{"Is the object<br/>a cup?"}
+    D4 -->|No| E4["Error sound<br/>No coffee"]
+    E4 -.->|Use a cup| S2
+    D4 -->|Yes| C["Coffee in the cup<br/>Complete sound"]
+    C --> S5["5. Take the cup<br/>Released from platform"]
+    S5 --> S6["6. Drink: tilt the cup"]
+    S6 --> D6{"Cup near<br/>the mouth?"}
+    D6 -->|No| E6["Drink sound, then error<br/>Coffee is gone"]
+    E6 -.->|Make new coffee| S3
+    D6 -->|Yes| CMP["Drink sound<br/>UI shows Complete"]
+    CMP --> S7["7. Repeat<br/>New cup, press button"]
+    S7 -.->|Next round| S2
+
+    R["8. Reset button<br/>Back to the start state"] -.->|Any time| S1
+
+    classDef step fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef decision fill:#F1EFE8,stroke:#5F5E5A,color:#444441
+    classDef wrong fill:#FAECE7,stroke:#993C1D,color:#712B13
+    classDef done fill:#EAF3DE,stroke:#3B6D11,color:#27500A
+    class S1,S2,S3,S4,S5,S6,S7,C step
+    class D3,D4,D6,R decision
+    class E3,E4,E6 wrong
+    class CMP done
+```
 
 ### - Wrong actions handled:
+
+| Action | What happens |
+|---|---|
+| Coffee button pressed while the plug is not connected | Button moves, error sound, nothing pours. |
+| Coffee button pressed again while pouring | The pour stops (liquid off, light grey). |
+| An object that is not a cup is put on the platform | The platform holds it, error sound plays. It can be grabbed again. |
+| Coffee is made with an object that is not a cup on the platform | The liquid pours, no coffee is added, error sound plays at the end. |
+| Coffee is made with a cup that already has coffee | No second coffee is added. |
+| Cup with coffee is tilted away from the mouth | Drink sound, then error sound. The coffee is gone and the task is not completed. |
+| Cup without coffee is tilted at the mouth | Nothing happens. |
+| Hands (tag Player) are put on the platform | Are not held by the platform. |
+| Anything except the hand touches the coffee button or the reset button | Ignored, nothing happens. |
+| Reset button touched at any time | Whole scene returns to the start state and the platform is emptied. The hand is read only once. |
+
 ### - Implementation (sequence controller + scripts):
-### - XR Setup
+
+| Script | Starts when | What it triggers |
+|---|---|---|
+| `M1_PlugConnection` | The plug enters the socket collider | The plug snaps to the connection point, plug sound, `IsPlugged` becomes true and the `onPlugged` event is called. When it is grabbed again, it is unplugged |
+| `M1_CupPlatform` | An object (with a Rigidbody and XR Grab Interactable, not Player) enters the platform | Holds the object at the cup point. A cup: place sound and `onCupPlaced` event. Any other object: error sound. Releases it when grabbed. Is paused during a reset |
+| `M1_CoffeeButton` | A hand (tag Player) touches the button | Button moves. No plug: error sound. Otherwise click sound and the pour starts or stops (green light, liquid, pour sound). After 3 seconds: a cup gets coffee, complete sound and the `onCoffeeMade` event. Any other object: error sound |
+| `M1_CupDrink` | The cup with coffee is tilted past the Tilt Angle | The coffee is removed. Near the head: drink sound, then after the Complete Delay the complete sound and the `onCompleted` event. Away from the head: drink sound, then error sound and the `onPouredOut` event |
+| `M1_SequenceController` | `onPlugged`, `onCupPlaced`, `onCoffeeMade`, `onCompleted` and `onPouredOut` events | Changes the step (Set up, Make coffee, Drink, Complete), shows the Complete UI, then after the Restart Delay hides it and starts again. A spill sends it back to Make coffee |
+| `M1_ResetButton` | A hand touches the button (read once) | Click sound and `controller.ResetAll()`, which empties the platform, unplugs the plug, stops the pour, removes the coffee and returns every grabbable object to its start position |
+
+### - XR Interaction Toolkit setup (M1_Coffee)
+
+Unity 6, XR Interaction Toolkit 3.5.1
+
+- **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
+- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Select Value`
+- **Plug:** XR Grab Interactable, a Rigidbody, a collider and `M1_PlugConnection`. The socket collider and the connection point are assigned.
+- **Platform:** a trigger collider and `M1_CupPlatform`, with an empty child as the Cup Point. The place and error sounds are assigned. Tag `Player` is ignored.
+- **Coffee button:** a trigger collider, a kinematic Rigidbody and `M1_CoffeeButton`. The plug, the platform, the liquid object, the coffee prefab, the light renderer (grey and green materials) and the four audio sources (click, pour, error, complete) are assigned.
+- **Cups:** each cup has XR Grab Interactable, a Rigidbody, a collider, the tag `Cup` and `M1_CupDrink`. The Head is the Main Camera. The drink, error and complete audio sources are assigned. The coffee is added as a child named `CoffeeInCup`.
+- **Complete UI:** a UI object that is hidden at the start. The sequence controller shows it when the task is completed.
+- **Reset:** `M1_ResetButton` has a trigger collider, a kinematic Rigidbody and the controller assigned.
+- **Sequence:** `M1_SequenceController` has the plug, platform, button and all cups assigned. It connects itself to the events. Every object with XR Grab Interactable is returned to its start position by the reset.
+
 ### - Differences from Job Simulator / known issues:
+- Differences
+1. The coffee appears in the cup at once after 3 seconds. The cup does not fill gradually. The cup also doesn't have a proper hole.
+2. The coffee machine needs a plug to be connected first. In Job Simulator the machine is already connected.
+3. I have added that you can put all grabbable objects on the coffee machine. When the object is cup - correct sound. When the object is not cup - error sound. In Job Simulator there is no sound feedback when the object is put.
+4. The put object snaps into exact place. In Job Simulator it is just put without being snapped.
+5. No drinking animation. The coffee prefab just disappears instantly.
+
+- Known Issues:
+1. The coffee is only added to objects with the tag Cup, and hands need the tag Player. A wrong tag breaks the interaction.
+2. Drinking is measured from the cup's pivot point to the Head. If the pivot is far from the cup opening, the Mouth Distance needs a larger value.
 
 - ## M2: Make a cake (Gourmet chef)
 ### - Goal / end state: 
@@ -145,7 +234,7 @@ flowchart TD
 Unity 6, XR Interaction Toolkit 3.5.1
 
 - **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
-- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Activate Value`
+- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Select Value`
 - **Microwave door:** `M2_DoorHandle` on `Door`. `HandleLogic` is the XR Grab Interactable, `HandleGuide` is the anchor it follows, `HandleVisuals` is only the model. Open and close sounds are set on the script.
 - **Fridge door:** same `M2_DoorHandle` script on the fridge door, with angles -90 to 0 and its own sounds.
 - **Microwave:** `Inside` has a trigger Box Collider and `M2_MicrowaveContents` (`CakeSpawn` is the cake spawn point). `Button` has a trigger collider, a kinematic Rigidbody and `M2_MicrowaveButton`. `M2_MicrowaveController` sits on the `Microwave` root.
@@ -245,7 +334,7 @@ Every step has visual + audio feedback. The tunable values (angles, distances, t
 Unity 6, XR Interaction Toolkit 3.5.1
 
 - **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
-- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Activate Value`.
+- **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Select Value`.
 - **Products:** every scannable object has XR Grab Interactable, a Rigidbody and a collider. Throw on detach is ticked. `M3_Product` is optional, for a custom name and price. Without it the register gives a random price per tag or name.
 - **Scanner:** `ScanZone` has a trigger Box Collider and `M3_Scanner`. The register, the indicator parts, the scan material and the beep sound are assigned. Objects with tag `Money` or `Player` are not scanned.
 - **Register:** `M3_CashRegister` has three TextMeshPro texts assigned (item, discount, total).
