@@ -262,7 +262,7 @@ Unity 6, XR Interaction Toolkit 3.5.1
 2. The Good Cake prefab must have the tag GoodCake, and hands the tag Player. A wrong tag breaks the interaction.
 3. Cooked items are hidden, not destroyed. Reset brings back only the items listed in the controller.
 
-## M3: Scanning Items (StoreClerk)
+## M3: Cash register (StoreClerk)
 ###- Goal / end state: 
 Scan the items, apply discount if needed, do checkout and receive money. End state is recognized when the money is put into the register and the drawer is pushed to be closed. Money spawns when product(s) are scanned and the lever is pulled.
 
