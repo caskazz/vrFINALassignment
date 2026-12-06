@@ -360,7 +360,7 @@ Known Issues:
 2. There is no tracking zone of what objects are put in the bag. So when the action is reset, the objects are still in the bag. They don't get destroyed. It is done like this since there is no action for the bag to be picked up by the customer (since there is no customer).
 
 ## Interaction types used
-M1: [...] · M2: [4] · M3: [7] · Total distinct: [10]
+M1: [5] · M2: [4] · M3: [7] · Total distinct: [10]
 
 ## Third-party assets and AI use
 -Unity XR Interaction Toolkit 3.5.1 samples (Starter Assets, Hands Interaction Demo) 
