@@ -49,11 +49,11 @@ Make and drink coffee. The game recognises the end state when the plug has been 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
 | 1 | Plug in the coffee machine | | Socket / place | Grab the plug and bring it to the socket | None | The plug snaps into the socket, plug sound plays |
-| 2 | Put the cup on the platform | | Grab & throw | Grab a cup and put it on the coffee machine platform | None | The cup is held in place, place sound plays. Any other object is also held, but error sound plays |
+| 2 | Put the cup on the platform | | Grab & throw | Grab a cup and put it on the coffee machine platform | None | The cup is held in place, place sound plays. Any other object can be placed, but an error sound will play |
 | 3 | Press the coffee button | | Press / push button | Push the coffee button with the hand | 1&2 | Button moves, click sound, light turns green, liquid pours, pour sound plays. Plug not connected: error sound. Pressing again while pouring stops the pour |
 | 4 | Wait for pouring | | Combine / transform | Wait 3 seconds for the coffee to be made | 3 | Light turns grey, liquid stops. Cup: coffee appears in the cup, complete sound. Any other object: error sound, no coffee |
 | 5 | Take the cup | | Grab & throw | Grab the cup with the coffee, it is released from the platform | 4 | The cup moves with the hand, the coffee stays in it |
-| 6 | Drink the coffee | | Bring to body  | Bring the cup to the mouth and tilt it | 5 | Drink sound, after 2 seconds complete sound, UI shows "Complete". Tilted away from the mouth: drink sound, then error sound, the coffee is gone, nothing completes |
+| 6 | Drink the coffee | | Bring to body  | Bring the cup to the mouth and tilt it | 5 | Coffee sound, after 2 seconds complete sound, UI shows "Complete". Tilted away from the mouth: Coffee sound, then error sound, the coffee is gone, nothing completes |
 | 7 | Repeat | | Automatic | Put a cup on the platform and press the button again | 6 | After 2 seconds the UI hides and the sequence starts again. The plug stays connected |
 | 8 | Reset | | Press / push button | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state, the platform is empty |
 
