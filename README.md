@@ -41,7 +41,8 @@ In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to th
 
 
 ## M1: Make and drink coffee (Office worker)
-### - Goal / end state: Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
+### - Goal / end state: 
+Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
 ### - Moment timestamp in reference video: mm:ss–mm:ss
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|------|-----------|------------------|--------------|----------|----------|
@@ -54,9 +55,10 @@ In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to th
 ### - Differences from Job Simulator / known issues:
 
 - ## M2: Make a cake (Gourmet chef)
-### - Goal / end state: Make a Good Cake by combining two prescribed ingredients and a random one. Then, put ONLY a Good Cake on the plate and ring a bell to deliver it. If everything is done correctly - complete sound plays and the UI shows 'Complete'.
+### - Goal / end state: 
+Make a Good Cake by combining two prescribed ingredients and a random one. Then, put ONLY a Good Cake on the plate and ring a bell to deliver it. If everything is done correctly - complete sound plays and the UI shows 'Complete'.
 
-- Moment timestamp in reference video: mm:ss–mm:ss
+### - Moment timestamp in reference video: mm:ss–mm:ss
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
@@ -72,7 +74,7 @@ In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to th
 | 10 | Repeat | | Automatic | Put new items in the microwave | 2&7 | If there is an object in a microwave that has just been cooked (Good Cake or Bad Cake), you cannot press button to cook again. the previously cooked object needs to be taken out (Good Cake and Bad Cake are not counted as ingredients) |
 | 11 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
 
-- Flow diagram:
+### - Flow diagram:
 ```mermaid
 flowchart TD
     S1["1. Open fridge door<br/>Opening sound"] --> S3
@@ -109,7 +111,7 @@ flowchart TD
     class CMP done
 ```
 
-- Wrong actions handled:
+### - Wrong actions handled:
 
 | Action | What happens |
 |---|---|
@@ -124,13 +126,13 @@ flowchart TD
 | Reset button touched at any time | Whole scene returns to the start state. The hand is read only once. |
 
 
-- Implementation (sequence controller + scripts):
+### - Implementation (sequence controller + scripts):
 
 
 
-- XR Interaction Toolkit setup (M2_Cake)
+### - XR Interaction Toolkit setup (M2_Cake)
 
-Unity 6, XR Interaction Toolkit 3.x.
+Unity 6, XR Interaction Toolkit 3.5.1
 
 - **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
 - **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Activate Value`
@@ -143,12 +145,13 @@ Unity 6, XR Interaction Toolkit 3.x.
 - **Reset:** `M2_ResetButton` has a trigger collider, a kinematic Rigidbody and the controller assigned.
 - **Sequence:** `M2_SequenceController` has all references assigned. It connects itself to the events.
   
-- Differences from Job Simulator / known issues:
+### - Differences from Job Simulator / known issues:
 
 ## M3: Scanning Items (StoreClerk)
-- Goal / end state: Scan the items, apply discount if needed, do checkout and receive money. End state is recognized when the money is put into the register and the drawer is pushed to be closed. Money spawns when product(s) are scanned and the lever is pulled.
+###- Goal / end state: 
+Scan the items, apply discount if needed, do checkout and receive money. End state is recognized when the money is put into the register and the drawer is pushed to be closed. Money spawns when product(s) are scanned and the lever is pulled.
 
-- Moment timestamp in reference video: 1:21:56 - 1:22:48
+### - Moment timestamp in reference video: 1:21:56 - 1:22:48
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
@@ -161,7 +164,7 @@ Unity 6, XR Interaction Toolkit 3.x.
 | 7 | Repeat | | - | Continue scanning a new product | 6 | Register is empty and ready, the sequence goes back to step 1 |
 | 8 | Reset | | Press / push button | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
 
-- Flow diagram:
+### - Flow diagram:
 
 ```mermaid
 flowchart TD
@@ -187,7 +190,7 @@ flowchart TD
     class R reset
 ```
   
-- Wrong actions handled:
+### - Wrong actions handled:
 
   | Action | What happens |
   |---|---|
@@ -198,8 +201,7 @@ flowchart TD
   |  Drawer pushed closed while an order is waiting for money | Error sound, drawer stays open. |
   |  Old money left in the drawer does not count | Each order needs new money. |
 
-- Implementation (sequence controller + scripts):
-
+### - Implementation (sequence controller + scripts):
 
 | Script | Starts when | What it triggers |
 |---|---|---|
@@ -217,9 +219,9 @@ flowchart TD
 
 Every step has visual + audio feedback. The tunable values (angles, distances, times, discount percent) are serialized fields.
 
-XR Interaction Toolkit setup (M3)
+### - XR Interaction Toolkit setup (M3)
 
-Unity 6, XR Interaction Toolkit 3.x.
+Unity 6, XR Interaction Toolkit 3.5.1
 
 - **Rig:** `XR Interaction Manager` and `XR Origin (VR)` (Main Camera, `LeftHand`, `RightHand`, `Locomotion` with Move and Turn). `XR Interaction Simulator` is for testing without a headset.
 - **Hands:** `LeftHand` and `RightHand` have XR Direct Interactor and a collider with tag `Player`. The models have `AnimationHandController` script with assigned `XRI Left/Right Interaction/Activate Value` and `XRI Left/Right Interaction/Activate Value`.
@@ -265,4 +267,4 @@ M1: [...] · M2: [4] · M3: [7] · Total distinct: [10]
 
 -All other object, environment, objects, prefabs, etc were made using Unity's default assets and primitives
 
-AI use: Claude (Anthropic) was used as a coding assistant. It was used in all of the scripts (clean ups, debugging, writing), gave step-by-step Unity setup guidance, made Flow diagrams as a mermaid block, and assisted with README writing format.
+AI use: Claude (Anthropic) was used as a coding assistant. It was used in all of the scripts (clean ups, debugging, writing), gave step-by-step Unity setup guidance, made Flow diagrams as a mermaid block, and assisted with README writing format. Guthub Copilot was automatically giving comments when pushing to the main branch.
