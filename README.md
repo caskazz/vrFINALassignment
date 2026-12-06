@@ -11,7 +11,7 @@ Link to GitHub project: https://github.com/caskazz/vrFINALassignment/tree/main
 
 ## How to test
 
-1. Open `VRP_A1_20240139_Mikhaylova/` in Unity 6.3.7.
+1. Open `VRP_A1_20240139_Mikhaylova_UnityProject/` in Unity 6.3.7.
 2. Open the scene you want to test:
    - Moment 1: `Assets/_Project/Scenes/M1_Coffee.unity`
    - Moment 2: `Assets/_Project/Scenes/M2_Cake.unity`
