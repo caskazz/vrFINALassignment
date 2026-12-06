@@ -7,7 +7,7 @@ Video: https://youtu.be/MQEmbT0U-4g
 
 Video chapters: M1 00:00 · M2 03:58 · M3 07:46
 
-Link to GitHub project: 
+Link to GitHub project: https://github.com/caskazz/vrFINALassignment/tree/main
 
 ## How to test
 
