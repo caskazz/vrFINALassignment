@@ -837,6 +837,7 @@ GameObject:
   - component: {fileID: 512023240}
   - component: {fileID: 512023244}
   - component: {fileID: 512023243}
+  - component: {fileID: 512023245}
   m_Layer: 0
   m_Name: Platform
   m_TagString: Untagged
@@ -948,7 +949,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 16fba6d30ed741d4a9fdd6e79ee2f3ac, type: 3}
+  m_Resource: {fileID: 8300000, guid: cecb606ed3966fe419fd70f2154dece1, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -1048,10 +1049,110 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CupPlatform
   cupPoint: {fileID: 1239795764}
   placeSource: {fileID: 512023243}
+  errorSource: {fileID: 512023245}
   leaveDistance: 0.2
+  ignoredTags:
+  - Player
   onCupPlaced:
     m_PersistentCalls:
       m_Calls: []
+--- !u!82 &512023245
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 512023238}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 403c20e0ba97c2b44b01444dcecd6827, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1001 &543174482
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1721,7 +1822,7 @@ PrefabInstance:
       objectReference: {fileID: 1851902478}
     - target: {fileID: 6534180058183630244, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
       propertyPath: mouthDistance
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8362128118497970661, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
       propertyPath: m_Name
@@ -1759,7 +1860,7 @@ GameObject:
   - component: {fileID: 796283734}
   m_Layer: 0
   m_Name: CookieBox
-  m_TagString: Cup
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2462,7 +2563,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 39d7da83a18210949b12dc9ca1ad489a, type: 3}
+  m_Resource: {fileID: 8300000, guid: cecb606ed3966fe419fd70f2154dece1, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -2601,8 +2702,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1851902478}
     - target: {fileID: 6534180058183630244, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
+      propertyPath: completeDelay
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6534180058183630244, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
       propertyPath: mouthDistance
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8362128118497970661, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
       propertyPath: m_Name
@@ -3086,9 +3191,7 @@ MonoBehaviour:
   - {fileID: 723020276}
   - {fileID: 930916730}
   - {fileID: 9606711}
-  objects: []
   settleTime: 0.2
-  completeUI: {fileID: 0}
   restartDelay: 4
   stepText: {fileID: 66146003}
   onTaskComplete:
@@ -3285,7 +3388,7 @@ PrefabInstance:
       objectReference: {fileID: 1851902478}
     - target: {fileID: 6534180058183630244, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
       propertyPath: mouthDistance
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8362128118497970661, guid: 19c12ff4cb3e26347aa686bb7aef2cc6, type: 3}
       propertyPath: m_Name
@@ -3469,13 +3572,13 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 512023239}
-  - {fileID: 75416156}
   - {fileID: 877035573}
+  - {fileID: 1239795764}
+  - {fileID: 75416156}
   - {fileID: 1103228718}
   - {fileID: 589773051}
   - {fileID: 1924945395}
   - {fileID: 1480090542}
-  - {fileID: 1239795764}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1548251155
@@ -3702,10 +3805,10 @@ Transform:
   m_LocalScale: {x: 0.089047104, y: 0.16635254, z: 0.18649246}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2125269680}
   - {fileID: 148874661}
   - {fileID: 499119973}
   - {fileID: 1357246983}
-  - {fileID: 2125269680}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1624665215
@@ -4170,7 +4273,7 @@ GameObject:
   - component: {fileID: 1869756623}
   m_Layer: 0
   m_Name: CookieBox
-  m_TagString: Cup
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4991,17 +5094,17 @@ SceneRoots:
   - {fileID: 264084948}
   - {fileID: 1825945902}
   - {fileID: 610590593}
-  - {fileID: 1339938276}
   - {fileID: 1783572214}
-  - {fileID: 1102110080}
   - {fileID: 1703568386}
-  - {fileID: 1869756628}
-  - {fileID: 796283739}
+  - {fileID: 1339938276}
+  - {fileID: 543174482}
+  - {fileID: 1102110080}
   - {fileID: 1546486972}
   - {fileID: 1612088854}
   - {fileID: 2039686805}
-  - {fileID: 543174482}
   - {fileID: 66146002}
   - {fileID: 925400560}
   - {fileID: 1448346032}
   - {fileID: 669140138}
+  - {fileID: 1869756628}
+  - {fileID: 796283739}

@@ -1,3 +1,4 @@
+
 // The script tracks what is inside the microwave.
 // When cooking, the items are replaced by a Good Cake (Cookies + Butter + extra) or a Bad Cake.
 using System.Collections.Generic;
@@ -9,6 +10,9 @@ public class M2_MicrowaveContents : MonoBehaviour
     public GameObject goodCakePrefab;
     public GameObject badCakePrefab;
     public Transform spawnPoint;
+
+    [Header("Audio")]
+    public AudioSource ingredientSound;
 
     [Header("Settings")]
     public string[] ignoredTags = { "Player" };
@@ -43,7 +47,12 @@ public class M2_MicrowaveContents : MonoBehaviour
     {
         GameObject item = GetItem(other);
         if (IsIgnored(item)) return;
-        objectsInside.Add(item);
+
+        if (objectsInside.Add(item))
+        {
+            if (ingredientSound != null)
+                ingredientSound.Play();
+        }
     }
 
     private void OnTriggerExit(Collider other)

@@ -1,3 +1,4 @@
+
 // Tracks what lies on the plate, so the bell can check if there is only a Good Cake.
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,6 +6,10 @@ using UnityEngine;
 public class M2_Plate : MonoBehaviour
 {
     public string[] ignoredTags = { "Player" };
+
+    [Header("Audio")]
+    public AudioSource correctSound;
+    public AudioSource errorSound;
 
     private readonly HashSet<GameObject> objectsOnPlate = new HashSet<GameObject>();
 
@@ -28,7 +33,20 @@ public class M2_Plate : MonoBehaviour
     {
         GameObject item = GetItem(other);
         if (IsIgnored(item)) return;
-        objectsOnPlate.Add(item);
+
+        if (objectsOnPlate.Add(item))
+        {
+            if (item.CompareTag("GoodCake"))
+            {
+                if (correctSound != null)
+                    correctSound.Play();
+            }
+            else
+            {
+                if (errorSound != null)
+                    errorSound.Play();
+            }
+        }
     }
 
     private void OnTriggerExit(Collider other)

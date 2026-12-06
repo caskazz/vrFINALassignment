@@ -1352,7 +1352,10 @@ MonoBehaviour:
   lever: {fileID: 541865855}
   drawer: {fileID: 1469352954}
   moneyZone: {fileID: 1755258573}
-  products: []
+  products:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   moneyTag: Money
   restartDelay: 2
   stepText: {fileID: 174083773}
@@ -3385,37 +3388,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!1 &721484004
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 721484005}
-  m_Layer: 0
-  m_Name: Fridge
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &721484005
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 721484004}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -0.534, y: 0.26, z: 2.682}
-  m_LocalScale: {x: 0.7548552, y: 2.3633916, z: 0.08025701}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &809972127
 GameObject:
   m_ObjectHideFlags: 0
@@ -4531,7 +4503,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8778376628331327733, guid: b35e32d0c4774054ebb750839d4e7a17, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.47
+      value: -0.574
       objectReference: {fileID: 0}
     - target: {fileID: 8778376628331327733, guid: b35e32d0c4774054ebb750839d4e7a17, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4539,7 +4511,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8778376628331327733, guid: b35e32d0c4774054ebb750839d4e7a17, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.941
+      value: -0.799
       objectReference: {fileID: 0}
     - target: {fileID: 8778376628331327733, guid: b35e32d0c4774054ebb750839d4e7a17, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4584,7 +4556,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2009096946778389558, guid: 1ade1126a5e4f7d4ca463b8180c7e995, type: 3}
       propertyPath: m_Name
-      value: XR Interaction Manager 1
+      value: XR Interaction Manager
       objectReference: {fileID: 0}
     - target: {fileID: 9213594230636040049, guid: 1ade1126a5e4f7d4ca463b8180c7e995, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6208,7 +6180,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3951989818694535006, guid: 16baaebdbafa57a48a5595cc76fe5a0d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.3839525
+      value: -0.21
       objectReference: {fileID: 0}
     - target: {fileID: 3951989818694535006, guid: 16baaebdbafa57a48a5595cc76fe5a0d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6826,7 +6798,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6140796939924860679, guid: 8d270cef889f5db4f829de83d07dd595, type: 3}
       propertyPath: m_Name
-      value: XR Origin (VR) 1
+      value: XR Origin (VR)
       objectReference: {fileID: 0}
     - target: {fileID: 7417868820407247859, guid: 8d270cef889f5db4f829de83d07dd595, type: 3}
       propertyPath: m_Radius
@@ -8881,22 +8853,21 @@ SceneRoots:
   m_Roots:
   - {fileID: 1181139967}
   - {fileID: 1624665215}
-  - {fileID: 610590593}
-  - {fileID: 324305222}
-  - {fileID: 1825945902}
-  - {fileID: 1783572214}
-  - {fileID: 1328243401}
-  - {fileID: 721484005}
-  - {fileID: 1703568386}
   - {fileID: 264084948}
+  - {fileID: 610590593}
+  - {fileID: 1825945902}
+  - {fileID: 324305222}
+  - {fileID: 260404963446046365}
+  - {fileID: 1783572214}
+  - {fileID: 1703568386}
+  - {fileID: 1735704286}
+  - {fileID: 1763230239}
+  - {fileID: 541865854}
+  - {fileID: 1583142389}
+  - {fileID: 2088742706}
+  - {fileID: 1328243401}
   - {fileID: 1305209484}
   - {fileID: 306069553}
   - {fileID: 1147280205}
   - {fileID: 1517932958}
-  - {fileID: 1735704286}
-  - {fileID: 1763230239}
-  - {fileID: 541865854}
-  - {fileID: 2088742706}
-  - {fileID: 1583142389}
-  - {fileID: 260404963446046365}
   - {fileID: 174083772}

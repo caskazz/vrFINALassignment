@@ -436,7 +436,7 @@ MonoBehaviour:
   errorSource: {fileID: 2148106230566883774}
   completeSource: {fileID: 5449701473618642567}
   tiltAngle: 90
-  mouthDistance: 10
+  mouthDistance: 0.5
   completeDelay: 2
   onCompleted:
     m_PersistentCalls:

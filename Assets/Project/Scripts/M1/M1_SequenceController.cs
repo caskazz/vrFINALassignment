@@ -1,4 +1,6 @@
-// M1_SequenceController: state machine of the coffee moment (Set up, Make coffee, Drink, Complete). Works with any number of cups. Listens to events, shows Complete on the UI, and resets the whole scene, returning every grabbable object to its start position.
+// State machine of the coffee moment (Set up, Make coffee, Drink, Complete).
+// Works with any number of cups. Listens to events, shows Complete on the UI,
+// and resets the whole scene, returning every grabbable object to its start position and emptying the platform.
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -25,9 +27,6 @@ public class M1_SequenceController : MonoBehaviour
     [Header("Reset")]
     public float settleTime = 0.2f;
 
-    [Header("Complete UI")]
-    public GameObject completeUI;
-
     [Header("Settings")]
     public float restartDelay = 2f;
 
@@ -46,6 +45,9 @@ public class M1_SequenceController : MonoBehaviour
         public Vector3 pos;
         public Quaternion rot;
         public bool kinematic;
+        public RigidbodyConstraints constraints;
+        public Collider[] colliders;
+        public bool[] colliderEnabled;
     }
 
     private readonly List<StartState> states = new List<StartState>();
@@ -55,13 +57,21 @@ public class M1_SequenceController : MonoBehaviour
         foreach (XRGrabInteractable grab in FindObjectsByType<XRGrabInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             Rigidbody rb = grab.GetComponent<Rigidbody>();
+            Collider[] cols = grab.GetComponentsInChildren<Collider>(true);
+            bool[] enabledStates = new bool[cols.Length];
+            for (int i = 0; i < cols.Length; i++)
+                enabledStates[i] = cols[i].enabled;
+
             states.Add(new StartState
             {
                 grab = grab,
                 rb = rb,
                 pos = grab.transform.position,
                 rot = grab.transform.rotation,
-                kinematic = rb != null && rb.isKinematic
+                kinematic = rb != null && rb.isKinematic,
+                constraints = rb != null ? rb.constraints : RigidbodyConstraints.None,
+                colliders = cols,
+                colliderEnabled = enabledStates
             });
         }
     }
@@ -96,7 +106,6 @@ public class M1_SequenceController : MonoBehaviour
 
     private void Start()
     {
-        if (completeUI != null) completeUI.SetActive(false);
         SetStep(Step.WaitingForSetup);
     }
 
@@ -125,7 +134,6 @@ public class M1_SequenceController : MonoBehaviour
         if (Current != Step.WaitingForDrink) return;
 
         SetStep(Step.Complete);
-        if (completeUI != null) completeUI.SetActive(true);
         onTaskComplete.Invoke();
         Invoke(nameof(NextOrder), restartDelay);
     }
@@ -134,7 +142,6 @@ public class M1_SequenceController : MonoBehaviour
     {
         if (Current != Step.Complete) return;
 
-        if (completeUI != null) completeUI.SetActive(false);
         SetStep(SetupDone ? Step.WaitingForCoffee : Step.WaitingForSetup);
     }
 
@@ -148,15 +155,19 @@ public class M1_SequenceController : MonoBehaviour
     {
         CancelInvoke();
         StopAllCoroutines();
+        RestoreColliders();
 
-        if (platform != null) platform.ResetPlatform();
+        if (platform != null)
+        {
+            platform.Pause();
+            platform.ResetPlatform();
+        }
         if (plug != null) plug.ResetPlug();
         if (button != null) button.ResetButton();
 
         foreach (M1_CupDrink cup in cups)
             if (cup != null) cup.ResetCup();
 
-        if (completeUI != null) completeUI.SetActive(false);
         SetStep(Step.WaitingForSetup);
 
         StartCoroutine(ReturnObjects());
@@ -174,10 +185,17 @@ public class M1_SequenceController : MonoBehaviour
         rb.isKinematic = true;
     }
 
+    private void RestoreColliders()
+    {
+        foreach (StartState s in states)
+        {
+            for (int i = 0; i < s.colliders.Length; i++)
+                if (s.colliders[i] != null) s.colliders[i].enabled = s.colliderEnabled[i];
+        }
+    }
+
     private IEnumerator ReturnObjects()
     {
-        if (platform != null) platform.enabled = false;
-
         foreach (StartState s in states)
         {
             if (s.grab == null) continue;
@@ -186,6 +204,9 @@ public class M1_SequenceController : MonoBehaviour
                 s.grab.interactionManager.SelectExit(s.grab.firstInteractorSelecting, s.grab);
 
             Freeze(s.rb);
+
+            foreach (Collider c in s.colliders)
+                if (c != null) c.enabled = false;
         }
 
         yield return null;
@@ -196,11 +217,14 @@ public class M1_SequenceController : MonoBehaviour
             if (s.grab == null) continue;
 
             Freeze(s.rb);
+            if (s.rb != null) s.rb.constraints = s.constraints;
             s.grab.transform.SetPositionAndRotation(s.pos, s.rot);
         }
         Physics.SyncTransforms();
 
         yield return new WaitForSeconds(settleTime);
+
+        RestoreColliders();
 
         foreach (StartState s in states)
         {
@@ -214,6 +238,9 @@ public class M1_SequenceController : MonoBehaviour
             }
         }
 
-        if (platform != null) platform.enabled = true;
+        yield return new WaitForFixedUpdate();
+        yield return new WaitForFixedUpdate();
+
+        if (platform != null) platform.Resume();
     }
 }

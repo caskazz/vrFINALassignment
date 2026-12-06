@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 709144724756065198}
   - component: {fileID: 7977865593716788645}
   - component: {fileID: 3348946830889269895}
-  - component: {fileID: 424529604533038807}
+  - component: {fileID: 275297728539752229}
   m_Layer: 0
   m_Name: M1_ResetButton
   m_TagString: Untagged
@@ -239,7 +239,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &424529604533038807
+--- !u!114 &275297728539752229
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -248,11 +248,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6400814971809237820}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 82abc3f43cd0508448c476cb00e19c35, type: 3}
+  m_Script: {fileID: 11500000, guid: 04251afd99cb40c42ada08b95def6196, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::M1_ResetButton
+  m_EditorClassIdentifier: Assembly-CSharp::M2_ResetButton
   controller: {fileID: 0}
-  clickSound: {fileID: 8300000, guid: cecb606ed3966fe419fd70f2154dece1, type: 3}
+  clickSound: {fileID: 0}
   pressDirection: {x: 0, y: 1, z: 0}
   pressDistance: -0.5
   pressTime: 0.1

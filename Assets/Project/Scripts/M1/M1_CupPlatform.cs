@@ -1,4 +1,4 @@
-// M1_CupPlatform: holds the cup in place when it is put on the platform (only objects with the tag Cup). Releases it when the cup is grabbed again.
+// M1_CupPlatform: holds an object in place when it is put on the platform (any object with a Rigidbody and XR Grab Interactable, except the ignored tags). A cup plays the place sound, any other object plays the error sound. Releases it when grabbed again. Paused during a reset.
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,17 +10,31 @@ public class M1_CupPlatform : MonoBehaviour
 {
     public Transform cupPoint;
     public AudioSource placeSource;
+    public AudioSource errorSource;
     public float leaveDistance = 0.2f;
+    public string[] ignoredTags = { "Player" };
 
     [Header("Events")]
     public UnityEvent onCupPlaced;
 
     public GameObject Current { get; private set; }
+    public bool HasObject => Current != null;
     public bool HasCup => Current != null && Current.CompareTag("Cup");
 
     readonly List<Rigidbody> ignored = new List<Rigidbody>();
     RigidbodyConstraints originalConstraints;
     bool placing;
+    bool paused;
+
+    public void Pause()
+    {
+        paused = true;
+    }
+
+    public void Resume()
+    {
+        paused = false;
+    }
 
     void Update()
     {
@@ -30,11 +44,22 @@ public class M1_CupPlatform : MonoBehaviour
                 ignored.RemoveAt(i);
     }
 
+    bool IsIgnoredTag(Collider other, Rigidbody rb)
+    {
+        foreach (string t in ignoredTags)
+        {
+            if (rb.CompareTag(t) || other.CompareTag(t)) return true;
+        }
+        return false;
+    }
+
     void OnTriggerEnter(Collider other)
     {
+        if (paused) return;
+
         var rb = other.attachedRigidbody;
         if (rb == null || placing || Current != null || ignored.Contains(rb)) return;
-        if (!rb.CompareTag("Cup")) return;
+        if (IsIgnoredTag(other, rb)) return;
 
         var grab = rb.GetComponent<XRGrabInteractable>();
         if (grab == null) return;
@@ -51,6 +76,12 @@ public class M1_CupPlatform : MonoBehaviour
 
         yield return null;
 
+        if (paused)
+        {
+            placing = false;
+            yield break;
+        }
+
         if (!rb.isKinematic)
         {
             rb.linearVelocity = Vector3.zero;
@@ -58,15 +89,22 @@ public class M1_CupPlatform : MonoBehaviour
         }
         rb.transform.SetPositionAndRotation(cupPoint.position, cupPoint.rotation);
 
-        originalConstraints = rb.constraints;
+        originalConstraints = rb.constraints == RigidbodyConstraints.FreezeAll
+            ? RigidbodyConstraints.None
+            : rb.constraints;
         rb.constraints = RigidbodyConstraints.FreezeAll;
+
+        bool isCup = rb.CompareTag("Cup");
 
         Current = rb.gameObject;
         grab.selectEntered.AddListener(OnGrabbed);
-        if (placeSource) placeSource.Play();
+
+        AudioSource source = isCup ? placeSource : errorSource;
+        if (source != null) source.Play();
+
         placing = false;
 
-        onCupPlaced.Invoke();
+        if (isCup) onCupPlaced.Invoke();
     }
 
     void OnGrabbed(SelectEnterEventArgs args)

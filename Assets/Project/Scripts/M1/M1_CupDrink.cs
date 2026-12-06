@@ -1,4 +1,5 @@
-// M1_CupDrink: when the cup with coffee is tilted near the head, the coffee is drunk and the task completes after a short delay. Tilted anywhere else, the coffee is poured out with an error sound.
+// when the cup with coffee is tilted near the head, the coffee is drunk and the task completes after a short delay.
+// Tilted anywhere else, the coffee is spilt: the drink sound plays first, then the error sound.
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
@@ -34,9 +35,22 @@ public class M1_CupDrink : MonoBehaviour
         }
         else
         {
-            if (errorSource != null) errorSource.Play();
+            StartCoroutine(SpillRoutine());
             onPouredOut.Invoke();
         }
+    }
+
+    IEnumerator SpillRoutine()
+    {
+        if (drinkSource != null)
+        {
+            drinkSource.Play();
+
+            if (drinkSource.clip != null)
+                yield return new WaitForSeconds(drinkSource.clip.length / Mathf.Max(0.1f, Mathf.Abs(drinkSource.pitch)));
+        }
+
+        if (errorSource != null) errorSource.Play();
     }
 
     IEnumerator CompleteTask()
