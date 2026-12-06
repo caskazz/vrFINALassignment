@@ -99,9 +99,7 @@ flowchart TD
 | Coffee button pressed again while pouring | The pour stops (liquid off, light grey). |
 | An object that is not a cup is put on the platform | The platform holds it, error sound plays. It can be grabbed again. |
 | Coffee is made with an object that is not a cup on the platform | The liquid pours, no coffee is added, error sound plays at the end. |
-| Coffee is made with a cup that already has coffee | No second coffee is added. |
-| Cup with coffee is tilted away from the mouth | Drink sound, then error sound. The coffee is gone and the task is not completed. |
-| Cup without coffee is tilted at the mouth | Nothing happens. |
+| Cup with coffee is tilted away from the mouth | Pouring sound, then error sound. The coffee is gone and the task is not completed. |
 | Hands (tag Player) are put on the platform | Are not held by the platform. |
 | Anything except the hand touches the coffee button or the reset button | Ignored, nothing happens. |
 | Reset button touched at any time | Whole scene returns to the start state and the platform is emptied. The hand is read only once. |
