@@ -8,18 +8,36 @@ Video: [link or Video/filename.mp4]
 Video chapters: M1 00:00 · M2 mm:ss · M3 mm:ss
 
 ## How to test
-1. Open UnityProject/ in Unity 6.3.7
-2. Open (to test Moment 1)Assets/_Project/Scenes/M1_Coffee.unity, (to test Moment 2)Assets/_Project/Scenes/M2_Cake.unity, (to test Moment 3)Assets/_Project/Scenes/M2_CashRegister.unity
 
-To test on laptop in Unity:
-3. Press Play (XR Device Simulator is in the scene)
-4. Controls: [keys or controller buttons needed]
+1. Open `UnityProject/` in Unity 6.3.7.
+2. Open the scene you want to test:
+   - Moment 1: `Assets/_Project/Scenes/M1_Coffee.unity`
+   - Moment 2: `Assets/_Project/Scenes/M2_Cake.unity`
+   - Moment 3: `Assets/_Project/Scenes/M3_CashRegister.unity`
 
-To test with VR glasses in Unity:
-3. Press Play (XR Device Simulator is in the scene)
-5. Controls: [keys or controller buttons needed]
+### Test on a laptop (no headset)
 
-6. Reset: [how to restart the moment]
+3. Press Play. The XR Interaction Simulator is already in the scene.
+4. Controls: [fill in from the simulator, see the note below]
+   - Move around: WASD (forward, left, back, right); Q (down); E (up)
+   - Look around: Right click mouse, hold and rotate/move
+   - Switch to/from moving hands (not the whole body) - Tab
+   - Switch to using just right hand: ]
+   - Switch to using just left hand: [
+   - Switch to using both hands: [ and ]
+   - Grab: G (for the right hand); Shift and G (for the left hand)
+   - Press a button: move the hand so it touches the button
+
+### Test with VR glasses in Unity
+
+3. Connect the headset through Quest Link / Air Link using Meta Quest Link app and start OpenXR.
+4. Disable the `XR Interaction Simulator` object in the scene, so it does not fight with the real controllers.
+5. Press Play.
+6. Controls: move with the left stick, turn with the right stick, grab with the grip button. Press the buttons with your hand.
+
+
+In every scene, touching the reset button returns it to the start.
+
 
 ## M1: <Moment name> (<Job>)
 - Goal / end state:
