@@ -41,20 +41,20 @@ In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to th
 
 
 ## M1: Make and drink coffee (Office worker)
-- Goal / end state: Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
-- Moment timestamp in reference video: mm:ss–mm:ss
+### - Goal / end state: Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
+### - Moment timestamp in reference video: mm:ss–mm:ss
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|------|-----------|------------------|--------------|----------|----------|
 | 1 | ------|-----------|------------------|--------------|----------|----------|
-- Flow diagram:
+### - Flow diagram:
 
-- 
-- Wrong actions handled:
-- Implementation (sequence controller + scripts):
-- Differences from Job Simulator / known issues:
+### - Wrong actions handled:
+### - Implementation (sequence controller + scripts):
+### - XR Setup
+### - Differences from Job Simulator / known issues:
 
 - ## M2: Make a cake (Gourmet chef)
-- Goal / end state:
+### - Goal / end state: Make a Good Cake by combining two prescribed ingredients and a random one. Then, put ONLY a Good Cake on the plate and ring a bell to deliver it. If everything is done correctly - complete sound plays and the UI shows 'Complete'.
 
 - Moment timestamp in reference video: mm:ss–mm:ss
 
