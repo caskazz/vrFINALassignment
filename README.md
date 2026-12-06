@@ -40,8 +40,8 @@ Video chapters: M1 00:00 · M2 mm:ss · M3 mm:ss
 In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to the start.
 
 
-## M1: <Moment name> (<Job>)
-- Goal / end state:
+## M1: Make and drink coffee (Office worker)
+- Goal / end state: Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
 - Moment timestamp in reference video: mm:ss–mm:ss
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|------|-----------|------------------|--------------|----------|----------|
