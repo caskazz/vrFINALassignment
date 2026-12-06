@@ -35,8 +35,9 @@ Video chapters: M1 00:00 · M2 mm:ss · M3 mm:ss
 5. Press Play.
 6. Controls: move with the left stick, turn with the right stick, grab with the grip button. Press the buttons with your hand.
 
+### How to RESET: 
 
-How to RESET: In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to the start.
+In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to the start.
 
 
 ## M1: <Moment name> (<Job>)
