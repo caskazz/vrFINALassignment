@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 1851988806163349122}
   - component: {fileID: 6720768908202756322}
   m_Layer: 0
-  m_Name: M2_ResetButton
+  m_Name: M2_ResetButton 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

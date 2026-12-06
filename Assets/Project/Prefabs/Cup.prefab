@@ -160,6 +160,7 @@ GameObject:
   - component: {fileID: 6534180058183630244}
   - component: {fileID: 5449701473618642567}
   - component: {fileID: 8710896055996778410}
+  - component: {fileID: 2148106230566883774}
   m_Layer: 0
   m_Name: Cup
   m_TagString: Cup
@@ -432,11 +433,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CupDrink
   head: {fileID: 0}
   drinkSource: {fileID: 8710896055996778410}
+  errorSource: {fileID: 2148106230566883774}
   completeSource: {fileID: 5449701473618642567}
-  taskCompletePrefab: {fileID: 3926946238252968082, guid: 630dbfa00816dfe4e9c30f73c5af52ff, type: 3}
   tiltAngle: 90
-  mouthDistance: 1
+  mouthDistance: 10
   completeDelay: 2
+  onCompleted:
+    m_PersistentCalls:
+      m_Calls: []
+  onPouredOut:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!82 &5449701473618642567
 AudioSource:
   m_ObjectHideFlags: 0
@@ -546,6 +553,103 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: b33e063517a22994aa4aa73e20c269b8, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &2148106230566883774
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8362128118497970661}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 403c20e0ba97c2b44b01444dcecd6827, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1

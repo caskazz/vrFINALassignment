@@ -1,6 +1,8 @@
+// M1_CupPlatform: holds the cup in place when it is put on the platform (only objects with the tag Cup). Releases it when the cup is grabbed again.
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -9,6 +11,9 @@ public class M1_CupPlatform : MonoBehaviour
     public Transform cupPoint;
     public AudioSource placeSource;
     public float leaveDistance = 0.2f;
+
+    [Header("Events")]
+    public UnityEvent onCupPlaced;
 
     public GameObject Current { get; private set; }
     public bool HasCup => Current != null && Current.CompareTag("Cup");
@@ -29,7 +34,7 @@ public class M1_CupPlatform : MonoBehaviour
     {
         var rb = other.attachedRigidbody;
         if (rb == null || placing || Current != null || ignored.Contains(rb)) return;
-        if (!rb.CompareTag("Cup")) return; // only the cup, not other objects
+        if (!rb.CompareTag("Cup")) return;
 
         var grab = rb.GetComponent<XRGrabInteractable>();
         if (grab == null) return;
@@ -46,17 +51,22 @@ public class M1_CupPlatform : MonoBehaviour
 
         yield return null;
 
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
+        if (!rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
         rb.transform.SetPositionAndRotation(cupPoint.position, cupPoint.rotation);
 
         originalConstraints = rb.constraints;
-        rb.constraints = RigidbodyConstraints.FreezeAll; // not kinematic
+        rb.constraints = RigidbodyConstraints.FreezeAll;
 
         Current = rb.gameObject;
         grab.selectEntered.AddListener(OnGrabbed);
         if (placeSource) placeSource.Play();
         placing = false;
+
+        onCupPlaced.Invoke();
     }
 
     void OnGrabbed(SelectEnterEventArgs args)
@@ -68,5 +78,24 @@ public class M1_CupPlatform : MonoBehaviour
         rb.constraints = originalConstraints;
         ignored.Add(rb);
         Current = null;
+    }
+
+    public void ResetPlatform()
+    {
+        StopAllCoroutines();
+        placing = false;
+
+        if (Current != null)
+        {
+            var grab = Current.GetComponent<XRGrabInteractable>();
+            if (grab != null) grab.selectEntered.RemoveListener(OnGrabbed);
+
+            var rb = Current.GetComponent<Rigidbody>();
+            if (rb != null) rb.constraints = originalConstraints;
+
+            Current = null;
+        }
+
+        ignored.Clear();
     }
 }

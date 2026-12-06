@@ -1,5 +1,8 @@
+// Pressed by the hand (tag Player). Starts or stops the pour if the plug is connected,
+// otherwise plays an error sound. After the pour time, coffee is added to the cup on the platform.
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class M1_CoffeeButton : MonoBehaviour
 {
@@ -18,6 +21,9 @@ public class M1_CoffeeButton : MonoBehaviour
     public AudioSource pourSource;
     public AudioSource errorSource;
     public AudioSource completeSource;
+
+    [Header("Events")]
+    public UnityEvent onCoffeeMade;
 
     bool pressing, pouring;
     Coroutine pourRoutine;
@@ -69,8 +75,11 @@ public class M1_CoffeeButton : MonoBehaviour
 
         yield return new WaitForSeconds(duration);
 
-        if (AddCoffee()) completeSource.Play();
+        bool made = AddCoffee();
+        if (made) completeSource.Play();
         StopPour();
+
+        if (made) onCoffeeMade.Invoke();
     }
 
     void StopPour()
@@ -100,5 +109,14 @@ public class M1_CoffeeButton : MonoBehaviour
         }
         transform.localPosition = buttonStart;
         pressing = false;
+    }
+
+    public void ResetButton()
+    {
+        StopAllCoroutines();
+        pourRoutine = null;
+        pressing = false;
+        transform.localPosition = buttonStart;
+        StopPour();
     }
 }

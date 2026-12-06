@@ -1,5 +1,7 @@
+// M1_PlugConnection: a grabbable plug that snaps into the socket when it gets close, and comes out again when grabbed.
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class M1_PlugConnection : MonoBehaviour
@@ -10,6 +12,9 @@ public class M1_PlugConnection : MonoBehaviour
     public AudioClip plugClip;
     public float leaveDistance = 0.1f;
     public bool IsPlugged { get; private set; }
+
+    [Header("Events")]
+    public UnityEvent onPlugged;
 
     XRGrabInteractable grab;
     Rigidbody rb;
@@ -45,13 +50,18 @@ public class M1_PlugConnection : MonoBehaviour
 
         yield return null;
 
-        rb.linearVelocity = Vector3.zero;
-        rb.angularVelocity = Vector3.zero;
+        if (!rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
         rb.isKinematic = true;
         transform.SetPositionAndRotation(connectionPoint.position, connectionPoint.rotation);
         IsPlugged = true;
         if (plugClip) audioSource.PlayOneShot(plugClip);
         connecting = false;
+
+        onPlugged.Invoke();
     }
 
     IEnumerator Unplug()
@@ -61,5 +71,13 @@ public class M1_PlugConnection : MonoBehaviour
         yield return null;
         IsPlugged = false;
         rb.isKinematic = false;
+    }
+
+    public void ResetPlug()
+    {
+        StopAllCoroutines();
+        connecting = false;
+        canConnect = true;
+        IsPlugged = false;
     }
 }
