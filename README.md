@@ -7,6 +7,8 @@ Video: https://youtu.be/MQEmbT0U-4g
 
 Video chapters: M1 00:00 · M2 03:58 · M3 07:46
 
+Link to GitHub project: 
+
 ## How to test
 
 1. Open `VRP_A1_20240139_Mikhaylova/` in Unity 6.3.7.
@@ -46,7 +48,7 @@ Make and drink coffee. The game recognises the end state when the plug has been 
 
 ### - Moment timestamp in reference video: 
 
-00:00–00:25
+00:02:38 - 00:02:58
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
@@ -148,7 +150,7 @@ Unity 6, XR Interaction Toolkit 3.5.1
 Make a Good Cake by combining two prescribed ingredients and a random one. Then, put ONLY a Good Cake on the plate and ring a bell to deliver it. If everything is done correctly - complete sound plays and the UI shows 'Complete'.
 
 ### - Moment timestamp in reference video: 
-03:58–05:02
+00:52:05–00:53:04
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
