@@ -122,13 +122,23 @@ flowchart TD
 | Ingredient missing (only Cookies and Butter, only one type, or no extra item) | The items disappear and a Bad Cake spawns. |
 | Hands (tag Player) and cakes inside the microwave zone | Are not counted as ingredients. |
 | Anything except the hand touches the microwave button, bell or reset button | Ignored, nothing happens. |
-| Bell rung with a plate that does not have ONLY good Cake | Ring sound, error sound, task not completed. |
+| Bell rung with an empty plate | Ring sound, error sound, task not completed. |
+| Bell rung with a Bad Cake, or Good Cake together with other items | Ring sound, error sound, task not completed. |
 | Reset button touched at any time | Whole scene returns to the start state. The hand is read only once. |
 
 
 ### - Implementation (sequence controller + scripts):
 
-
+| Script | Starts when | What it triggers |
+|---|---|---|
+| `M2_DoorHandle` | The handle is grabbed | Door rotates around the hinge. `Lock()` and `Unlock()` come from the microwave controller. The button reads `IsClosed` |
+| `M2_MicrowaveContents` | An object enters or leaves the microwave zone (not Player) | Tracks the items. `Cook()` hides them and spawns a Good Cake (Cookies + Butter + extra) or a Bad Cake |
+| `M2_MicrowaveButton` | A hand (tag Player) touches the button | Button moves. Door open or empty microwave: error sound. Otherwise the `onPressed` event |
+| `M2_MicrowaveController` | The button's `onPressed` event | Locks the door, `contents.Cook()`, door material and microwave sound for 3s, prepared sound after 3s more, unlocks the door, `onCookingFinished` event |
+| `M2_Plate` | An object enters or leaves the plate zone | Tracks the objects. `HasOnlyGoodCake()` is read by the bell |
+| `M2_ServeBell` | A hand touches the bell | Bell moves, ring sound. Only a Good Cake: complete sound and `onServed` event. Otherwise: error sound and `onWrongServe` event |
+| `M2_SequenceController` | `onPressed`, `onCookingFinished` and `onServed` events | Changes the step, calls `onTaskComplete`, then after the Restart Delay removes the cakes, clears the plate and goes back to the first step |
+| `M2_ResetButton` | A hand touches the button (read once) | Click sound and `controller.ResetAll()`, which resets the door, button, microwave, items, plate and bell |
 
 ### - XR Interaction Toolkit setup (M2_Cake)
 
