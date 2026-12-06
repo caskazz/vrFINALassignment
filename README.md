@@ -3,13 +3,13 @@ Student: Miroslava Mikhaylova, 20240139
 
 Unity version: 6.3.7
 
-Video: [link or Video/filename.mp4]
+Video: https://youtu.be/MQEmbT0U-4g
 
-Video chapters: M1 00:00 · M2 mm:ss · M3 mm:ss
+Video chapters: M1 00:00 · M2 03:58 · M3 07:46
 
 ## How to test
 
-1. Open `UnityProject/` in Unity 6.3.7.
+1. Open `VRP_A1_20240139_Mikhaylova/` in Unity 6.3.7.
 2. Open the scene you want to test:
    - Moment 1: `Assets/_Project/Scenes/M1_Coffee.unity`
    - Moment 2: `Assets/_Project/Scenes/M2_Cake.unity`
@@ -44,18 +44,20 @@ In every scene, there is a BIG METALLIC RED BUTTON. touching it returns it to th
 ### - Goal / end state: 
 Make and drink coffee. The game recognises the end state when the plug has been put into the socket, the machine has filled the cup with coffee, and the player has drunk it by bringing it close to head and tilting it. Then it plays the completion sound and shows 'Complete' on UI. 
 
-### - Moment timestamp in reference video: 02:38–02:58
+### - Moment timestamp in reference video: 
+
+00:00–00:25
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
-| 1 | Plug in the coffee machine | | Socket / place | Grab the plug and bring it to the socket | None | The plug snaps into the socket, plug sound plays |
-| 2 | Put the cup on the platform | | Grab & throw | Grab a cup and put it on the coffee machine platform | None | The cup is held in place, place sound plays. Any other object can be placed, but an error sound will play |
-| 3 | Press the coffee button | | Press / push button | Push the coffee button with the hand | 1&2 | Button moves, click sound, light turns green, liquid pours, pour sound plays. Plug not connected: error sound. Pressing again while pouring stops the pour |
-| 4 | Wait for pouring | | Combine / transform | Wait 3 seconds for the coffee to be made | 3 | Light turns grey, liquid stops. Cup: coffee appears in the cup, complete sound. Any other object: error sound, no coffee |
-| 5 | Take the cup | | Grab & throw | Grab the cup with the coffee, it is released from the platform | 4 | The cup moves with the hand, the coffee stays in it |
-| 6 | Drink the coffee | | Bring to body  | Bring the cup to the mouth and tilt it | 5 | Coffee sound, after 2 seconds complete sound, UI shows "Complete". Tilted away from the mouth: Coffee sound, then error sound, the coffee is gone, nothing completes |
-| 7 | Repeat | | Automatic | Put a cup on the platform and press the button again | 6 | After 2 seconds the UI hides and the sequence starts again. The plug stays connected |
-| 8 | Reset | | Press / push button | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state, the platform is empty |
+| 1 | Plug in the coffee machine | 00:02 | Socket / place | Grab the plug and bring it to the socket | None | The plug snaps into the socket, plug sound plays |
+| 2 | Put the cup on the platform | 00:11 | Grab & throw | Grab a cup and put it on the coffee machine platform | None | The cup is held in place, place sound plays. Any other object can be placed, but an error sound will play |
+| 3 | Press the coffee button | 00:14 | Press / push button | Push the coffee button with the hand | 1&2 | Button moves, click sound, light turns green, liquid pours, pour sound plays. Plug not connected: error sound. Pressing again while pouring stops the pour |
+| 4 | Wait for pouring | 00:16 | Combine / transform | Wait 3 seconds for the coffee to be made | 3 | Light turns grey, liquid stops. Cup: coffee appears in the cup, complete sound. Any other object: error sound, no coffee |
+| 5 | Take the cup | 00:17 | Grab & throw | Grab the cup with the coffee, it is released from the platform | 4 | The cup moves with the hand, the coffee stays in it |
+| 6 | Drink the coffee | 00:18 | Bring to body  | Bring the cup to the mouth and tilt it | 5 | Coffee sound, after 2 seconds complete sound, UI shows "Complete". Tilted away from the mouth: Coffee sound, then error sound, the coffee is gone, nothing completes |
+| 7 | Repeat | - | Automatic | Put a cup on the platform and press the button again | 6 | After 2 seconds the UI hides and the sequence starts again. The plug stays connected |
+| 8 | Reset | 00:24 | Press / push button | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state, the platform is empty |
 
 ### - Flow diagram:
 ```mermaid
@@ -145,21 +147,22 @@ Unity 6, XR Interaction Toolkit 3.5.1
 ### - Goal / end state: 
 Make a Good Cake by combining two prescribed ingredients and a random one. Then, put ONLY a Good Cake on the plate and ring a bell to deliver it. If everything is done correctly - complete sound plays and the UI shows 'Complete'.
 
-### - Moment timestamp in reference video: mm:ss–mm:ss
+### - Moment timestamp in reference video: 
+03:58–05:02
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
-| 1 | Open fridge door | | Hinged or sliding parts | Open the fridge door to be able to take out the ingredients | None | The door is opened, opening sound is playing |
-| 2 | Open microwave door | | Hinged or sliding parts | Open the microwave door to be able to put the ingredients | None | The door is opened, opening sound is playing |
-| 3 | Put items in microwave | | Grab & throw | Grab Cookies, Butter and an extra item and put them inside | 1&2 | Items rest inside the microwave (when the door is closed, preparing sound, when not inside-error sound) |
-| 4 | Close the microwave door | | Hinged or sliding parts | Grab the door handle and push the door closed | None | Door gets closed, closing sound plays |
-| 5 | Press the button | | Press / push button | Push the microwave button with the hand | 3&4 | Button moves, door locks, door material changes, microwave sound. Door open or nothing inside: error sound |
-| 6 | Wait for cooking | | Combine / transform | Wait 3 seconds for the items to disappear and the cake to be made | 3&5 | Material returns after 3s, prepared sound plays after 3 seconds. While waiting, microwave door cannot be opened. If correct ingredients were used - Good Cake spawns. If the wrong ingredients were used or at least one ingredient is missing - Bad Cake spawns. |
-| 7 | Open microwave door | | Hinged or sliding parts | Open the microwave door to be able to get the Cake | 6 | The door is opened, opening sound is playing. |
-| 8 | Put an object on plate | | Grab & throw | Take the cake out and put it on the plate. Other items can also be put on the plate at any time | 6 for the Good Cake but any object can be put at any time | Item rests on the plate |
-| 9 | Ring the bell | | Press / push button | Touch the bell with the hand | 8 | Bell moves down, ring sound plays. If there is no item that is Good Cake, or there is NOT ONLY Good Cake Item - error sound. If the item on a plate is ONLY Good Cake - complete sound, UI shows "Complete". The Good Cake gets served (disappears from the plate)|
-| 10 | Repeat | | Automatic | Put new items in the microwave | 2&7 | If there is an object in a microwave that has just been cooked (Good Cake or Bad Cake), you cannot press button to cook again. the previously cooked object needs to be taken out (Good Cake and Bad Cake are not counted as ingredients) |
-| 11 | Reset | | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
+| 1 | Open fridge door | 04:00| Hinged or sliding parts | Open the fridge door to be able to take out the ingredients | None | The door is opened, opening sound is playing |
+| 2 | Open microwave door | 04:02 | Hinged or sliding parts | Open the microwave door to be able to put the ingredients | None | The door is opened, opening sound is playing |
+| 3 | Put items in microwave | 04:06 | Grab & throw | Grab Cookies, Butter and an extra item and put them inside | 1&2 | Items rest inside the microwave (when the door is closed, preparing sound, when not inside-error sound) |
+| 4 | Close the microwave door | 04:23 | Hinged or sliding parts | Grab the door handle and push the door closed | None | Door gets closed, closing sound plays |
+| 5 | Press the button | 04:25 | Press / push button | Push the microwave button with the hand | 3&4 | Button moves, door locks, door material changes, microwave sound. Door open or nothing inside: error sound |
+| 6 | Wait for cooking | 04:27 | Combine / transform | Wait 3 seconds for the items to disappear and the cake to be made | 3&5 | Material returns after 3s, prepared sound plays after 3 seconds. While waiting, microwave door cannot be opened. If correct ingredients were used - Good Cake spawns. If the wrong ingredients were used or at least one ingredient is missing - Bad Cake spawns. |
+| 7 | Open microwave door | 04:29 | Hinged or sliding parts | Open the microwave door to be able to get the Cake | 6 | The door is opened, opening sound is playing. |
+| 8 | Put an object on plate | 04:31 | Grab & throw | Take the cake out and put it on the plate. Other items can also be put on the plate at any time | 6 for the Good Cake but any object can be put at any time | Item rests on the plate |
+| 9 | Ring the bell | 04:35 | Press / push button | Touch the bell with the hand | 8 | Bell moves down, ring sound plays. If there is no item that is Good Cake, or there is NOT ONLY Good Cake Item - error sound. If the item on a plate is ONLY Good Cake - complete sound, UI shows "Complete". The Good Cake gets served (disappears from the plate)|
+| 10 | Repeat | 04:39 | Automatic | Put new items in the microwave | 2&7 | If there is an object in a microwave that has just been cooked (Good Cake or Bad Cake), you cannot press button to cook again. the previously cooked object needs to be taken out (Good Cake and Bad Cake are not counted as ingredients) |
+| 11 | Reset | 05:02 | Button press | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
 
 ### - Flow diagram:
 ```mermaid
@@ -266,18 +269,19 @@ Unity 6, XR Interaction Toolkit 3.5.1
 ###- Goal / end state: 
 Scan the items, apply discount if needed, do checkout and receive money. End state is recognized when the money is put into the register and the drawer is pushed to be closed. Money spawns when product(s) are scanned and the lever is pulled.
 
-### - Moment timestamp in reference video: 1:21:56 - 1:22:48
+### - Moment timestamp in reference video: 
+1:21:56 - 1:22:48
 
 | # | Step | Timestamp | Interaction type | Player input | Requires | Feedback |
 |---|---|---|---|---|---|---|
-| 1 | Scan items | | Grab & throw; Use a tool on an object | Grab a product and pass it through the scanner. Drop it in a bag | None | Beep sound, scanner turns red, name and price show on the register |
-| 2 | Pick discount (optional step) | | Press / push button; UI / screen in world | Touch a discount button with the hand by pushing it | 1 | Button moves, click sound, discount name shows. Before a scan: error sound |
-| 3 | Pull the lever | | Lever, knob & dial | Grab the lever and pull it down a little | 1 | Lever drops to 90° and then snaps back, pull sound, final total shows, cash drawer opens |
-| 4 | Put money in drawer | | Grab & throw; Socket / place | Grab the received money and drop it in the cash drawer | 3 | Money snaps into place, money sound |
-| 5 | Push drawer closed | | Hinged or sliding parts | Push the drawer front with the hand | 4 | Drawer snaps back, close sound. Without new money: error sound, drawer stays open |
-| 6 | Task complete | | UI / screen in world | None | 5 | Complete sound, register UI clears |
-| 7 | Repeat | | - | Continue scanning a new product | 6 | Register is empty and ready, the sequence goes back to step 1 |
-| 8 | Reset | | Press / push button | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
+| 1 | Scan items | 7:47 | Grab & throw; Use a tool on an object | Grab a product and pass it through the scanner. Drop it in a bag | None | Beep sound, scanner turns red, name and price show on the register |
+| 2 | Pick discount (optional step) | 8:13 | Press / push button; UI / screen in world | Touch a discount button with the hand by pushing it | 1 | Button moves, click sound, discount name shows. Before a scan: error sound |
+| 3 | Pull the lever | 8:23 | Lever, knob & dial | Grab the lever and pull it down a little | 1 | Lever drops to 90° and then snaps back, pull sound, final total shows, cash drawer opens |
+| 4 | Put money in drawer | 8:29 | Grab & throw; Socket / place | Grab the received money and drop it in the cash drawer | 3 | Money snaps into place, money sound |
+| 5 | Push drawer closed | 8:34 | Hinged or sliding parts | Push the drawer front with the hand | 4 | Drawer snaps back, close sound. Without new money: error sound, drawer stays open |
+| 6 | Task complete | 8:34 | UI / screen in world | None | 5 | Complete sound, register UI clears |
+| 7 | Repeat | - | - | Continue scanning a new product | 6 | Register is empty and ready, the sequence goes back to step 1 |
+| 8 | Reset | 8:45 | Press / push button | Touch the reset button | None (any time) | Button moves, click sound, whole scene returns to the start state |
 
 ### - Flow diagram:
 
